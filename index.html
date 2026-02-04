@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi Proyek • Tugas 4</title>
+  <meta name="description" content="Aplikasi Multi Proyek (Penjualan, Penggajian, Hotel, Kredit Motor, Laundry, Bengkel) berbasis HTML/CSS/JS + LocalStorage." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">MP</div>
+        <div class="brand__text">
+          <div class="brand__title">Multi Proyek</div>
+          <div class="brand__sub">Tugas 4 • Offline</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Menu">
+        <button class="nav__item" data-route="home">
+          <span class="nav__icon" aria-hidden="true">🏠</span><span>Dashboard</span>
+        </button>
+        <div class="nav__divider">MODUL</div>
+        <button class="nav__item" data-route="sales">
+          <span class="nav__icon" aria-hidden="true">🧾</span><span>Penjualan</span>
+        </button>
+        <button class="nav__item" data-route="payroll">
+          <span class="nav__icon" aria-hidden="true">💼</span><span>Penggajian</span>
+        </button>
+        <button class="nav__item" data-route="hotel">
+          <span class="nav__icon" aria-hidden="true">🏨</span><span>Reservasi Hotel</span>
+        </button>
+        <button class="nav__item" data-route="credit">
+          <span class="nav__icon" aria-hidden="true">🏍️</span><span>Kredit Motor</span>
+        </button>
+        <button class="nav__item" data-route="laundry">
+          <span class="nav__icon" aria-hidden="true">🧺</span><span>Laundry</span>
+        </button>
+        <button class="nav__item" data-route="workshop">
+          <span class="nav__icon" aria-hidden="true">🛠️</span><span>Bengkel</span>
+        </button>
+
+        <div class="nav__divider">UTILITAS</div>
+        <button class="nav__item nav__danger" id="btnReset">
+          <span class="nav__icon" aria-hidden="true">🗑️</span><span>Reset Data</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="mini">
+          <div class="mini__label">Status</div>
+          <div class="mini__value"><span class="dot"></span>Siap digunakan</div>
+        </div>
+        <div class="mini">
+          <div class="mini__label">Penyimpanan</div>
+          <div class="mini__value" id="storageInfo">—</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="btnToggleSidebar" aria-label="Buka/tutup menu">☰</button>
+
+        <div class="topbar__title">
+          <div class="crumb" id="crumb">Dashboard</div>
+          <div class="topbar__sub" id="clock">—</div>
+        </div>
+
+        <div class="topbar__actions">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="globalSearch" type="search" placeholder="Cari cepat (nama / no HP / plat)..." />
+          </label>
+
+          <button class="btn" id="btnExport" title="Unduh backup (JSON)">Export</button>
+          <label class="btn ghost file">
+            Import<input id="fileImport" type="file" accept="application/json" />
+          </label>
+
+          <button class="icon-btn" id="btnTheme" aria-label="Toggle tema" title="Tema">🌙</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- DASHBOARD -->
+        <section class="view" id="view-home">
+          <div class="page-head">
+            <div>
+              <h1>Dashboard</h1>
+              <p class="muted">Ringkasan semua modul. Data tersimpan di browser (LocalStorage).</p>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="homeKpi"></div>
+
+          <div class="grid two">
+            <div class="card">
+              <div class="card__head">
+                <div>
+                  <div class="card__title">Aktivitas Terakhir</div>
+                  <div class="card__sub muted">Maks. 8 data terbaru dari semua modul.</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="table" id="homeRecent">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Modul</th>
+                      <th>Ringkasan</th>
+                      <th class="right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__head">
+                <div>
+                  <div class="card__title">Tips Nilai Plus</div>
+                  <div class="card__sub muted">Checklist yang bisa kamu tunjukkan saat presentasi.</div>
+                </div>
+              </div>
+              <ul class="checklist">
+                <li>Validasi input (angka saja untuk no HP/berat/biaya) + format rupiah.</li>
+                <li>CRUD lengkap: tambah, edit, hapus, ubah status + konfirmasi hapus.</li>
+                <li>Pencarian cepat per modul + global search.</li>
+                <li>Export/Import backup data (JSON) untuk demo aman.</li>
+                <li>UI responsif (sidebar mobile) + tema gelap/terang.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- PENJUALAN -->
+        <section class="view" id="view-sales" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Penjualan</h1>
+              <p class="muted">Catat transaksi, hitung total otomatis, dan kelola riwayat.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="salesModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="salesKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Penjualan</div>
+                <div class="card__sub muted">Cari berdasarkan nama barang / pembeli.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="salesSearch" placeholder="Cari..." />
+                <button class="btn ghost" id="salesClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="salesTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>Barang</th>
+                    <th class="right">Qty</th>
+                    <th class="right">Harga</th>
+                    <th class="right">Total</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PENGGAJIAN -->
+        <section class="view" id="view-payroll" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Penggajian</h1>
+              <p class="muted">Hitung gaji pokok + lembur + bonus, tampilkan total.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="payrollModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="payrollKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Penggajian</div>
+                <div class="card__sub muted">Cari berdasarkan nama pegawai.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="payrollSearch" placeholder="Cari..." />
+                <button class="btn ghost" id="payrollClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="payrollTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>Jabatan</th>
+                    <th class="right">Gaji Pokok</th>
+                    <th class="right">Lembur</th>
+                    <th class="right">Bonus</th>
+                    <th class="right">Total</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOTEL -->
+        <section class="view" id="view-hotel" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Reservasi Hotel</h1>
+              <p class="muted">Hitung durasi menginap dan total biaya per malam.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="hotelModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="hotelKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Reservasi</div>
+                <div class="card__sub muted">Cari berdasarkan nama tamu.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="hotelSearch" placeholder="Cari..." />
+                <button class="btn ghost" id="hotelClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="hotelTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>Kamar</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th class="right">Malam</th>
+                    <th class="right">Harga/Malam</th>
+                    <th class="right">Total</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- KREDIT -->
+        <section class="view" id="view-credit" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Kredit Motor</h1>
+              <p class="muted">Simulasi cicilan: DP, tenor, bunga, angsuran per bulan.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="creditModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="creditKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Kredit</div>
+                <div class="card__sub muted">Cari berdasarkan nama pembeli.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="creditSearch" placeholder="Cari..." />
+                <button class="btn ghost" id="creditClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="creditTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>Motor</th>
+                    <th class="right">Harga</th>
+                    <th class="right">DP</th>
+                    <th class="right">Tenor (bln)</th>
+                    <th class="right">Bunga</th>
+                    <th class="right">Angsuran/bln</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAUNDRY -->
+        <section class="view" id="view-laundry" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Laundry</h1>
+              <p class="muted">Harga tetap 7.000/kg. No HP & berat hanya angka. Status bisa diubah.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="laundryModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="laundryKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Laundry</div>
+                <div class="card__sub muted">Cari berdasarkan nama / no HP.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="laundrySearch" placeholder="Cari nama / no HP..." />
+                <button class="btn ghost" id="laundryClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="laundryTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>No HP</th>
+                    <th>Alamat</th>
+                    <th>Tgl Order</th>
+                    <th class="right">Berat (kg)</th>
+                    <th class="right">Harga/kg</th>
+                    <th class="right">Total</th>
+                    <th>Status</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BENGKEL -->
+        <section class="view" id="view-workshop" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Bengkel</h1>
+              <p class="muted">Kelola servis kendaraan: plat, jenis servis, biaya, status.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" data-open-modal="workshopModal">+ Tambah</button>
+            </div>
+          </div>
+
+          <div class="grid kpi" id="workshopKpi"></div>
+
+          <div class="card">
+            <div class="card__head row">
+              <div>
+                <div class="card__title">Data Servis</div>
+                <div class="card__sub muted">Cari berdasarkan nama / no HP / plat.</div>
+              </div>
+              <div class="row gap">
+                <input class="input" id="workshopSearch" placeholder="Cari nama / no HP / plat..." />
+                <button class="btn ghost" id="workshopClear">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="workshopTable">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>No HP</th>
+                    <th>Tgl Masuk</th>
+                    <th>Kendaraan</th>
+                    <th>Plat</th>
+                    <th>Servis</th>
+                    <th class="right">Jasa</th>
+                    <th class="right">Sparepart</th>
+                    <th class="right">Total</th>
+                    <th>Status</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> Multi Proyek • HTML/CSS/JS</span>
+        <span class="muted">Tip: tekan <kbd>/</kbd> untuk fokus ke kolom cari.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal" id="modal">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__head">
+        <div>
+          <div class="modal__title" id="modalTitle">Form</div>
+          <div class="modal__sub muted" id="modalSub">—</div>
+        </div>
+        <button class="icon-btn" data-close-modal aria-label="Tutup">✕</button>
+      </div>
+      <form class="modal__body" id="modalForm"></form>
+      <div class="modal__foot">
+        <button class="btn ghost" type="button" data-close-modal>Batal</button>
+        <button class="btn" type="submit" form="modalForm" id="modalSubmit">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="confirm" id="confirm">
+    <div class="confirm__backdrop" data-close-confirm></div>
+    <div class="confirm__dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm__title" id="confirmTitle">Konfirmasi</div>
+      <div class="confirm__text" id="confirmText">—</div>
+      <div class="confirm__actions">
+        <button class="btn ghost" type="button" data-close-confirm>Batal</button>
+        <button class="btn danger" type="button" id="confirmOk">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
